@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bf5a3795adc78b1fbbbad764e798e3079db5e5b3cd4cec72ee9ae3300ebfcf6 -->
+<!-- phil-dev source-sha256=dbf5bd007661238172744ea6b37b55c0f2b756767432dc051d5ffbe83965a039 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.3-alpha - 2026-12-15
+
+### Ajouté
+
+- Les événements de la vie d'un abonnement, répartis par leur classe quand `Subscriptions`, `Gifts` et
+  `PriceIncreases` reçoivent un répartiteur d'événements — le bundle leur donne `event_dispatcher` quand il y en a un :
+  `SubscriptionStarted`, avec l'état où il commence ; `SubscriptionRenewed`, pour chaque période ajoutée, payée ou
+  gratuite, la première aussi ; `SubscriptionPaymentFailed`, avec les échecs depuis le dernier paiement ;
+  `SubscriptionEnded`, avec son `SubscriptionEnding` — annulé, paiement échoué, abandonné. Chacun est un
+  `SubscriptionEvent`, le `DomainEvent` de ddd-bundle, qui ne porte que des identifiants.
+  `symfony/event-dispatcher-contracts` est exigé.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Accepte `phil/money` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.7-alpha, publiée en même temps que cette version, qui exige la version de sécurité de
+  `phil/safe-http` ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-11
 
