@@ -6,6 +6,30 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.0-alpha - 2026-12-26
+
+### Added
+
+- `Infrastructure\BenefitDeliverables\SubscriberAddresses`: with `phil/benefit-deliverables` installed, the shipping
+  exports of the benefits read the address each member's subscription ships to, through its port
+  `DeliveryAddressProvider`. Of several subscriptions with an address, the newest that grants access answers, or the
+  newest when none does. An application's own `DeliveryAddressProvider` service replaces it.
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Security
+
+- A gift of several periods no longer moves to a higher tier for the price of one: `Subscriptions::changeNow()` charged
+  and credited a single period, while the new tier lasted for all those paid. Before the last period paid starts, it now
+  throws `SubscriptionRefused`, towards any tier; to a tier of another period, the other periods paid were lost. An
+  application that offers the change to the holder of a gift catches the exception and offers `changeTo()`, which waits
+  for the renewal.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Changed

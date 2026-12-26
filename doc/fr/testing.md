@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b48fa1cc8fc27f88437a6b540fc037b6877bea057ab63e2437da5d018772304 -->
+<!-- phil-dev source-sha256=6388b9ec7917e259e711a0091b61b659061df685b49fbc35ba0b9404525f70a2 -->
 # Tests
 
 ## Comment le module est testé
@@ -13,6 +13,7 @@
 | Calcul au prorata | Par le `TaxOrderProcessor` du noyau : une montée de palier dans la période, un deuxième changement, un changement de période, le jour du renouvellement, un essai, les refus en souffrance et annulé, le yen, les descentes de palier au renouvellement et sur-le-champ avec leur crédit reporté, un changement échoué, une commande qui ne peut pas être passée, les promotions sur la ligne |
 | `Gifts`, `Seats`, organisations | Un cadeau commandé, payé, échangé et renouvelé ; chaque code refusé ; un bénéficiaire refusé pour une adresse courriel ; les membres d'organisations, les places attribuées, prises, libérées et en attente |
 | Adaptateurs Doctrine | Chaque requête des quatre dépôts sur SQLite en mémoire, relue depuis une unité de travail neuve : les ordres, les limites, les places comptées avant celle d'un membre ; l'effacement de `DeliveryAddressPrivacy` relu dans les lignes brutes par `AssertsRawErasure` |
+| `SubscriberAddresses` | Une seule lecture pour tous les membres, l'abonnement qui répond quand il y en a plusieurs, un abonnement terminé à qui un envoi est encore dû, les identifiants numériques ; par le conteneur, l'adresse de l'abonnement plutôt que la copie de sa commande |
 | Correspondance | Chaque colonne des quatre tables, telle que la crée la migration d'une application |
 | `PhilCommerceSubscriptionBundle` | Les services, la configuration et ses bornes, les adaptateurs et la correspondance Doctrine, le refus sans le noyau |
 
@@ -40,7 +41,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `FeatureAccess::grants()` sur SQLite en mémoire, mémoïsé et
+Les bancs d'essai de `tests/Benchmark/` mesurent `FeatureAccess::grants()` sur SQLite en mémoire, mémoïsé et
 à la première vérification d'une requête, pour un abonné qui détient 1, 3 ou 10 abonnements, et pour un membre qui lit
 les abonnements d'une organisation et sa place. Depuis la racine du monodépôt :
 

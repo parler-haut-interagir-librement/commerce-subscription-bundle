@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a26549adf6a46bb329e13b78be94ce3c799d9b69d54cb4bedaa62bcd452dd8de -->
+<!-- phil-dev source-sha256=9a931a70756e69e8a6518094a7c910cbe148525ee793b15cdda99423db61100a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.0-alpha - 2026-12-26
+
+### Ajouté
+
+- `Infrastructure\BenefitDeliverables\SubscriberAddresses` : avec `phil/benefit-deliverables` installé, les exports
+  d'envoi des avantages lisent l'adresse où expédie l'abonnement de chaque membre, par son port
+  `DeliveryAddressProvider`. De plusieurs abonnements avec une adresse, le plus récent qui donne accès répond, ou le plus
+  récent quand aucun ne donne accès. Le service `DeliveryAddressProvider` de l'application le remplace.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Sécurité
+
+- Un cadeau de plusieurs périodes ne passe plus à un palier supérieur pour le prix d'une seule :
+  `Subscriptions::changeNow()` facturait et créditait une seule période, alors que le nouveau palier durait pour toutes
+  celles qui étaient payées. Avant le début de la dernière période payée, elle lève maintenant `SubscriptionRefused`, vers
+  n'importe quel palier ; vers un palier d'une autre périodicité, les autres périodes payées étaient perdues. Une
+  application qui offre le changement à qui a reçu un cadeau attrape l'exception et offre `changeTo()`, qui attend le
+  renouvellement.
 
 ## 0.4.0-alpha - 2026-12-18
 

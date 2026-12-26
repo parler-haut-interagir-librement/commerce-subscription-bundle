@@ -12,6 +12,7 @@
 | Proration | Through the core's `TaxOrderProcessor`: an upgrade within the period, a second change, a change of period, the day of the renewal, a trial, past due and cancelled refused, the yen, downgrades at renewal and at once with their credit carried over, a failed change, an order that cannot be placed, promotions on the line |
 | `Gifts`, `Seats`, organizations | A gift ordered, paid, redeemed and renewed; every refused code; a beneficiary refused for an email address; members of organizations, seats assigned, taken, released and waiting |
 | Doctrine adapters | Every query of the four repositories on SQLite in memory, read from a fresh unit of work: orders, limits, the seats counted before a member's; the erasure of `DeliveryAddressPrivacy` read in the raw rows by `AssertsRawErasure` |
+| `SubscriberAddresses` | One read for all the members, the subscription that answers when there are several, an ended one still owed a shipment, numeric identifiers; through the container, the address of the subscription rather than the copy in its order |
 | Mapping | Every column of the four tables, as an application's migration creates them |
 | `PhilCommerceSubscriptionBundle` | The services, the configuration and its bounds, the Doctrine adapters and mapping, the refusal without the core |
 
@@ -38,7 +39,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `FeatureAccess::grants()` on SQLite in memory, memoised and on
+The benchmarks in `tests/Benchmark/` measure `FeatureAccess::grants()` on SQLite in memory, memoised and on
 the first check of a request, for a subscriber holding 1, 3 or 10 subscriptions, and for a member reading an
 organization's subscriptions and their seat. From the monorepo root:
 

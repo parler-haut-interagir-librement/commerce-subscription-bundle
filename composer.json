@@ -26,7 +26,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/address": "^0.1.1@dev",
-        "phil/commerce-bundle": "^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
@@ -40,7 +40,9 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/bench": "^0.1@dev",
+        "phil/benefit-deliverables": "^0.2@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/console": "^8.2",
@@ -51,6 +53,7 @@
         "symfony/scheduler": "^8.2"
     },
     "suggest": {
+        "phil/benefit-deliverables": "To ship the benefits of a tier to the delivery addresses of its subscribers",
         "phil/privacy-bundle": "For the delivery addresses in the export and the erasure of a subscriber's data",
         "symfony/console": "For the command that purges the delivery addresses past their retention",
         "symfony/lock": "To run the scheduled purge and the command once at a time across workers",
@@ -70,7 +73,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }
