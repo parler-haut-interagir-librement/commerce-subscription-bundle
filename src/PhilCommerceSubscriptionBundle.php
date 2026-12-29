@@ -25,12 +25,14 @@ use Phil\CommerceSubscriptionBundle\Application\Seats;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
 use Phil\CommerceSubscriptionBundle\Infrastructure\BenefitDeliverables\SubscriberAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddressesCommand;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSeatRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\OfferJsonDefaultListener;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Privacy\DeliveryAddressPrivacy;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Scheduler\DeliveryAddressSchedule;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
@@ -81,6 +83,18 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
                 ->integerNode('abandon_pending_after_days')
                     ->info('How many days a subscription whose first period was never paid stays pending before the sweep ends it.')
                     ->defaultValue(7)
+                    ->min(1)
+                    ->max(365)
+                ->end()
+                ->integerNode('unpaid_after_days')
+                    ->info('How many days a renewal or a change of tier awaits its payment before the sweep counts it as failed: the renewal falls past due, the change is dropped.')
+                    ->defaultValue(7)
+                    ->min(1)
+                    ->max(60)
+                ->end()
+                ->integerNode('end_past_due_after_days')
+                    ->info('How many days a subscription stays past due before the sweep ends it, whatever the payment attempts left.')
+                    ->defaultValue(30)
                     ->min(1)
                     ->max(365)
                 ->end()
@@ -191,7 +205,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{payment_attempts: int, abandon_pending_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, price_increases: array{minimum_notice_days: int, maximum_notice_days: int, refusal_days: int}, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
+        /** @var array{payment_attempts: int, abandon_pending_after_days: int, unpaid_after_days: int, end_past_due_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, price_increases: array{minimum_notice_days: int, maximum_notice_days: int, refusal_days: int}, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
         $services = $container->services();
 
         // Every service reads a repository: Doctrine's, below. An application storing the module's data otherwise
@@ -206,6 +220,8 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->autowire()
             ->arg('$paymentAttempts', $config['payment_attempts'])
             ->arg('$abandonPendingAfterDays', $config['abandon_pending_after_days'])
+            ->arg('$unpaidAfterDays', $config['unpaid_after_days'])
+            ->arg('$endPastDueAfterDays', $config['end_past_due_after_days'])
             ->arg('$access', service(FeatureAccess::class))
             ->arg('$immediateDowngrades', $config['immediate_downgrades'])
             ->arg('$addresses', service(DeliveryAddresses::class))
@@ -239,6 +255,9 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->tag(PhilCommerceBundle::ORDER_PROCESSOR_TAG, ['after' => [OptionSupplementProcessor::class, self::PROMOTION_PROCESSOR], 'before' => TaxOrderProcessor::class]);
 
         $this->deliveryAddresses($config['delivery_addresses'], $container, $builder);
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+        $services->set(OfferJsonDefaultListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineOfferRepository::class, DoctrineSubscriptionRepository::class, DoctrineGiftRepository::class, DoctrineSeatRepository::class, DoctrineDeliveryAddressRepository::class, DoctrinePriceIncreaseRepository::class] as $adapter) {

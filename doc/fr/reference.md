@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=07cf5cd470542c2ef8361f342eb2327c2ac8b6a03d0f5c24af8841982ab2ba67 -->
+<!-- phil-dev source-sha256=d78e55ed580437de38c082ca0968fe10463d12352587d00a9864e3109364de3e -->
 # Référence
 
 Chaque type public du module.
 
 | Type | Sorte | Rôle |
 |---|---|---|
-| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription` ; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses` ; refuse de se charger sans `PhilCommerceBundle` |
+| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription` ; `payment_attempts`, `abandon_pending_after_days`, `unpaid_after_days`, `end_past_due_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses` ; refuse de se charger sans `PhilCommerceBundle` |
 | `Domain\Model\Offer` | `final class`, entité Doctrine | Un palier d'une famille : prix, période, essai, catégorie de taxe, fonctionnalités, places |
 | `Domain\Model\Subscription` | `final class`, entité Doctrine | L'abonnement d'un abonné : état, périodes, commande attendue, changement sur-le-champ, crédit reporté, payeur, prix gardé à travers une hausse |
 | `Domain\Model\Gift` | `final class`, entité Doctrine | Un abonnement offert à quelqu'un d'autre, échangé par un code |
@@ -30,7 +30,7 @@ Chaque type public du module.
 | `Domain\Exception\SubscriptionRefused` | `final class`, `DomainError` | Un abonnement qui ne peut pas démarrer, se renouveler, changer ou se terminer comme demandé, une place refusée, ou une adresse de livraison sans le numéro de téléphone que son transporteur demande |
 | `Domain\Exception\GiftRefused` | `final class`, `DomainError` | Un cadeau qui ne peut pas être acheté, payé, échangé ou annulé comme demandé |
 | `Domain\Repository\OfferRepository` | interface | Trouve et enregistre les offres |
-| `Domain\Repository\SubscriptionRepository` | interface | Trouve et enregistre les abonnements ; ceux de plusieurs abonnés d'un coup, ceux dont la période est dépassée, ceux en attente à commander, ceux en attente à abandonner |
+| `Domain\Repository\SubscriptionRepository` | interface | Trouve et enregistre les abonnements ; ceux de plusieurs abonnés d'un coup, ceux dont la période est dépassée, ceux en attente à commander, ceux en attente à abandonner, les impayés à abandonner |
 | `Domain\Repository\GiftRepository` | interface | Trouve les cadeaux, par identifiant ou par l'empreinte SHA-256 de leur code, et les enregistre |
 | `Domain\Repository\SeatRepository` | interface | Trouve, compte, enregistre et retire les places ; si un membre détient l'une des premières |
 | `Application\Contract\OrganizationMembership` | interface | Les organisations auxquelles appartient un membre, implémenté par l'application |
@@ -50,6 +50,8 @@ Chaque type public du module.
 | `Application\PriceNotice` | `final readonly class` | Ce que l'avis d'une hausse annonce à un abonné : les deux prix, le moment où le nouveau s'applique, jusqu'à quand le refuser |
 | `Application\Seats` | `final readonly class` | Attribue et libère les places |
 | `Application\FeatureAccess` | `final class`, étiquetée `kernel.reset` | Les fonctionnalités qu'un abonné ou un membre peut utiliser, lues une seule fois jusqu'à `forget()` ou `reset()` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les identifiants des personnes et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
+| `Infrastructure\Doctrine\OfferJsonDefaultListener` | `final readonly class` | Aucune valeur par défaut en base pour les étapes de relance sur MySQL, qui la refuse sur une colonne JSON |
 | `Infrastructure\Doctrine\DoctrineOfferRepository` | `final readonly class` | Les offres par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository` | `final readonly class` | Les abonnements par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineGiftRepository` | `final readonly class` | Les cadeaux par le gestionnaire d'entités |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a931a70756e69e8a6518094a7c910cbe148525ee793b15cdda99423db61100a -->
+<!-- phil-dev source-sha256=598f4c93eba2cddbe9fbcc4003a237d5ece7f9d03dbf99466d169b9ad114555c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.0-alpha - 2026-12-29
+
+### Sécurité
+
+- **Migration.** Une commande laissée sans paiement ne garde plus l'accès ouvert sans fin : un abonné qui quittait la
+  page de paiement d'un renouvellement, ou d'un changement de palier demandé la veille, restait actif sans jamais payer.
+  `sweep()` compte maintenant un renouvellement impayé depuis `unpaid_after_days` (7 par défaut) comme un paiement
+  échoué — l'abonnement passe en souffrance, ce que dit `SubscriptionPaymentFailed` —, abandonne un changement de palier
+  impayé depuis aussi longtemps, et met fin à un abonnement en souffrance depuis `end_past_due_after_days` (30 par
+  défaut). La colonne `unpaid_since` s'ajoute ; les abonnements qui attendaient déjà commencent leur délai au premier
+  balayage, et ceux en souffrance depuis plus de `end_past_due_after_days` s'y terminent. Un abonnement, même en
+  attente, dont le paiement tient de l'argent, ou dont le prélèvement sans l'acheteur n'a pas encore de résultat, n'est
+  jamais terminé. Voir [Une commande laissée sans paiement](doc/fr/subscriptions.md#une-commande-laissée-sans-paiement).
+- **Migration.** Sur MySQL et MariaDB, `ann` n'a plus l'abonnement de `Ann`, ni sa place, et effacer les adresses de
+  livraison de l'une n'efface plus celles de l'autre : `BinaryKeysListener` donne aux identifiants des personnes la
+  collation `utf8mb4_bin`, et les dépôts distinguent deux abonnés qui ne diffèrent que par une espace finale. Voir
+  [Mise à niveau vers la 0.6](doc/fr/installation.md#mise-à-niveau-vers-la-06).
+- **Migration.** Sur MySQL et MariaDB, l'adresse de livraison de la commande `A-1` n'est plus trouvée pour `a-1` :
+  `order_number` et `awaited_order` prennent la même collation, dans la même migration.
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- `SubscriptionRepository` gagne `unpaidSince()`, qu'un dépôt propre à l'application doit réaliser.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Les dépendances de développement acceptent `phil/benefit-deliverables` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.
+
+### Corrigé
+
+- Les tables peuvent être créées sur MySQL, qui refusait la valeur par défaut de la colonne JSON `dunning` (erreur
+  1101) : `OfferJsonDefaultListener` l'y laisse de côté. MariaDB, PostgreSQL et SQLite la gardent.
 
 ## 0.5.0-alpha - 2026-12-26
 
