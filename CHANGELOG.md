@@ -6,6 +6,22 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.6.1-alpha - 2027-01-01
+
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- The development requirements accept `phil/benefit-deliverables` 0.4, the minor version its main branch opens, as well
+  as 0.2 and 0.3.
+
+### Fixed
+
+- An offer's name longer than 255 characters and a tax category longer than 64 are refused: they reached the column,
+  which the database refused with an error, or MySQL cut without a sign outside its strict mode.
+- A subscriber's name is counted in characters, as the column counts it: 200 accented letters were refused. The bundle
+  now requires `ext-mbstring`.
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Security

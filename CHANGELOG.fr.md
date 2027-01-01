@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=598f4c93eba2cddbe9fbcc4003a237d5ece7f9d03dbf99466d169b9ad114555c -->
+<!-- phil-dev source-sha256=358680082f3a85255b564b12f97c99443bb969587043aeba8282595252972d7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.1-alpha - 2027-01-01
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+- Les dépendances de développement acceptent `phil/benefit-deliverables` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2 et 0.3.
+
+### Corrigé
+
+- Le nom d'une offre de plus de 255 caractères et une catégorie de taxe de plus de 64 sont refusés : ils atteignaient la
+  colonne, que la base refusait par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
+- Le nom d'un abonné est compté en caractères, comme la colonne le compte : 200 lettres accentuées étaient refusées. Le
+  bundle exige maintenant `ext-mbstring`.
 
 ## 0.6.0-alpha - 2026-12-29
 
